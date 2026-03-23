@@ -33,11 +33,19 @@ async function handler(request: NextRequest) {
   });
 
   const data = await res.text();
+  const responseHeaders = new Headers({
+    "Content-Type": res.headers.get("Content-Type") ?? "application/json",
+  });
+
+  // Forward session cookies so the browser persists the auth session
+  const setCookie = res.headers.getSetCookie?.() ?? [];
+  for (const cookie of setCookie) {
+    responseHeaders.append("Set-Cookie", cookie);
+  }
+
   return new Response(data, {
     status: res.status,
-    headers: {
-      "Content-Type": res.headers.get("Content-Type") ?? "application/json",
-    },
+    headers: responseHeaders,
   });
 }
 
